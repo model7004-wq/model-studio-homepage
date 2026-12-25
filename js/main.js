@@ -34,6 +34,20 @@ const telHref = "tel:" + STUDIO.phone.replace(/[^0-9]/g, "");
 const smsHref = "sms:" + STUDIO.mobile.replace(/[^0-9]/g, "");
 const page = document.body.dataset.page || "index.html";
 
+/* 검색엔진용 업체 정보(구조화 데이터) — 위 STUDIO 값에서 자동 생성 */
+const ld = document.createElement("script");
+ld.type = "application/ld+json";
+ld.textContent = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "PhotographyBusiness",
+  name: STUDIO.name,
+  telephone: STUDIO.phone,
+  address: { "@type": "PostalAddress", addressCountry: "KR", addressRegion: "경상북도", addressLocality: "문경시", streetAddress: "상신로 36" },
+  image: new URL("images/family-main.jpg", location.href).href,
+  sameAs: [STUDIO.kakao, STUDIO.naverPlace, STUDIO.instagram].filter(Boolean),
+});
+document.head.appendChild(ld);
+
 /* 머리글 */
 document.body.insertAdjacentHTML("afterbegin", `
 <header class="site-header">
@@ -41,11 +55,11 @@ document.body.insertAdjacentHTML("afterbegin", `
     <a class="logo" href="index.html" aria-label="${STUDIO.name} 홈">
       <strong>${STUDIO.name}</strong><small>${STUDIO.nameEn} · MUNGYEONG</small>
     </a>
-    <nav class="nav" aria-label="주 메뉴">
+    <nav class="nav" id="site-nav" aria-label="주 메뉴">
       ${MENU.map(([href, label]) => `<a href="${href}"${href === page ? ' class="active" aria-current="page"' : ""}>${label}</a>`).join("")}
     </nav>
     <a class="btn btn-primary header-cta" href="location.html#reserve">예약 문의</a>
-    <button class="menu-btn" aria-label="메뉴 열기" aria-expanded="false"><span></span><span></span><span></span></button>
+    <button class="menu-btn" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
   </div>
 </header>`);
 
@@ -85,11 +99,12 @@ document.body.insertAdjacentHTML("beforeend", `
   <a class="kakao" href="${STUDIO.kakao}" target="_blank" rel="noopener">💬 카톡</a>
   <a class="book" href="location.html#reserve">예약 문의</a>
 </div>
+<div class="toast" role="status" aria-live="polite"></div>
 <div class="lightbox" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
-  <button class="lb-close" aria-label="닫기">×</button>
-  <button class="lb-prev" aria-label="이전 사진">‹</button>
+  <button class="lb-close" type="button" aria-label="닫기">×</button>
+  <button class="lb-prev" type="button" aria-label="이전 사진">‹</button>
   <img alt="">
-  <button class="lb-next" aria-label="다음 사진">›</button>
+  <button class="lb-next" type="button" aria-label="다음 사진">›</button>
   <p class="lb-cap"></p>
 </div>`);
 
@@ -117,8 +132,16 @@ const menuBtn = document.querySelector(".menu-btn");
 menuBtn.addEventListener("click", () => {
   const open = document.body.classList.toggle("menu-open");
   menuBtn.setAttribute("aria-expanded", open);
+  menuBtn.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
 });
-document.querySelectorAll(".nav a").forEach((a) => a.addEventListener("click", () => document.body.classList.remove("menu-open")));
+function closeMenu() {
+  document.body.classList.remove("menu-open");
+  menuBtn.setAttribute("aria-expanded", "false");
+  menuBtn.setAttribute("aria-label", "메뉴 열기");
+}
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && document.body.classList.contains("menu-open")) { closeMenu(); menuBtn.focus(); } });
+window.matchMedia("(min-width: 1181px)").addEventListener("change", closeMenu);
+document.querySelectorAll(".nav a").forEach((a) => a.addEventListener("click", closeMenu));
 
 /* 갤러리 분류 버튼 */
 document.querySelectorAll(".filter").forEach((bar) => {
@@ -139,6 +162,9 @@ const lb = document.querySelector(".lightbox");
 const lbImg = lb.querySelector("img");
 const lbCap = lb.querySelector(".lb-cap");
 let lbList = [];
+let lbOpener = null;
+function openLb() { lb.classList.add("open"); document.body.style.overflow = "hidden"; lb.querySelector(".lb-close").focus(); }
+function closeLb() { lb.classList.remove("open"); document.body.style.overflow = ""; lbOpener?.focus?.(); }
 let lbIndex = 0;
 function showLb(i) {
   lbIndex = (i + lbList.length) % lbList.length;
@@ -152,18 +178,25 @@ document.addEventListener("click", (e) => {
   if (!img) return;
   const scope = img.closest(".gallery") || document;
   lbList = [...scope.querySelectorAll(".zoom img, .g-item:not(.hidden) img")];
+  lbOpener = img;
   showLb(lbList.indexOf(img));
-  lb.classList.add("open");
+  openLb();
 });
-lb.querySelector(".lb-close").onclick = () => lb.classList.remove("open");
+lb.querySelector(".lb-close").onclick = closeLb;
 lb.querySelector(".lb-prev").onclick = () => showLb(lbIndex - 1);
 lb.querySelector(".lb-next").onclick = () => showLb(lbIndex + 1);
-lb.addEventListener("click", (e) => { if (e.target === lb) lb.classList.remove("open"); });
+lb.addEventListener("click", (e) => { if (e.target === lb) closeLb(); });
 document.addEventListener("keydown", (e) => {
   if (!lb.classList.contains("open")) return;
-  if (e.key === "Escape") lb.classList.remove("open");
+  if (e.key === "Escape") closeLb();
   if (e.key === "ArrowLeft") showLb(lbIndex - 1);
   if (e.key === "ArrowRight") showLb(lbIndex + 1);
+  if (e.key === "Tab") {
+    const btns = [...lb.querySelectorAll("button")];
+    const first = btns[0], last = btns[btns.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
 });
 let touchX = null;
 lb.addEventListener("touchstart", (e) => (touchX = e.touches[0].clientX), { passive: true });
@@ -173,6 +206,16 @@ lb.addEventListener("touchend", (e) => {
   if (Math.abs(dx) > 50) showLb(lbIndex + (dx < 0 ? 1 : -1));
   touchX = null;
 });
+
+/* 알림 메시지 (alert 대신) */
+const toastEl = document.querySelector(".toast");
+let toastTimer;
+function showToast(text) {
+  toastEl.textContent = text;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 9000);
+}
 
 /* 예약 문의 양식 → 문자 메시지로 보내기 */
 const form = document.querySelector("#reserve-form");
@@ -192,8 +235,11 @@ if (form) {
     if (/Android|iPhone|iPad|iPod/.test(navigator.userAgent)) {
       location.href = `sms:${num}${sep}body=${encodeURIComponent(body)}`;
     } else {
-      navigator.clipboard?.writeText(body);
-      alert(`문의 내용이 복사되었습니다.\n카카오톡 상담 또는 문자(${STUDIO.mobile})로 붙여넣어 보내주세요.\n\n전화 문의: ${STUDIO.phone}`);
+      const msg = `문의 내용이 복사되었습니다. 카카오톡 상담 또는 문자(${STUDIO.mobile})로 붙여넣어 보내주세요. 전화 문의: ${STUDIO.phone}`;
+      (navigator.clipboard?.writeText(body) || Promise.reject()).then(
+        () => showToast(msg),
+        () => showToast(`복사에 실패했어요. 전화(${STUDIO.phone})나 카카오톡으로 문의해 주세요.`)
+      );
     }
   });
 }

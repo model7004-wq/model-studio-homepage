@@ -7,18 +7,24 @@
   <meta name="description" content="경북 문경 모델스튜디오. 3대 가족사진, 반려견 가족사진, 칠순·회갑 기념사진부터 증명사진, 프로필, 아기 성장사진까지 따뜻하게 담아드립니다.">
   <meta property="og:title" content="문경 모델스튜디오 — 가족사진 전문 사진관">
   <meta property="og:description" content="가족의 오늘을 가장 따뜻하게 남기는 문경 사진관">
+  <meta property="og:type" content="website">
   <meta property="og:image" content="images/family-main.jpg">
+  <meta name="theme-color" content="#faf6f0">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-page="index.html">
+<a class="skip-link" href="#main">본문으로 바로가기</a>
 
-<main>
+<main id="main">
   <!-- 첫 화면 -->
   <section class="hero">
-    <img class="hero-img" src="images/family-main.jpg" alt="반려견과 함께한 3대 가족사진">
+    <img class="hero-img" fetchpriority="high" decoding="async" src="images/family-main.jpg" alt="반려견과 함께한 3대 가족사진">
     <div class="hero-text">
       <div class="container">
         <span class="eyebrow">PPA Master · Mungyeong Photo Studio</span>
@@ -53,7 +59,7 @@
       <div class="cat-grid">
         <a class="cat-card reveal" href="family.html">
           <span class="badge">대표 촬영</span>
-          <div class="thumb"><img src="images/family-bigfamily.webp" alt="3대 가족사진"></div>
+          <div class="thumb"><img loading="lazy" decoding="async" src="images/family-bigfamily.webp" alt="3대 가족사진"></div>
           <div class="body">
             <h3>가족사진</h3>
             <p>3대 대가족, 반려견과 함께하는 가족, 칠순·회갑 기념까지. 가장 자신 있는 촬영입니다.</p>
@@ -83,7 +89,7 @@
   <!-- 대표 상품: 가족사진 -->
   <section class="section soft">
     <div class="container split">
-      <div class="split-img reveal zoom"><img src="images/family-natural.jpg" alt="서로 바라보며 웃는 자연스러운 가족사진"></div>
+      <div class="split-img reveal zoom"><img loading="lazy" decoding="async" src="images/family-natural.jpg" alt="서로 바라보며 웃는 자연스러운 가족사진"></div>
       <div class="reveal">
         <span class="eyebrow">Best · Family</span>
         <h2>굳은 표정 대신,<br>진짜 웃음이 담긴 가족사진</h2>
